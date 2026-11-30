@@ -4,6 +4,7 @@ from assistant_core.service import build_service
 from ui.logic import validate_input
 from ui.presentation import clarify_thesis_eligibility
 
+
 def test_register_for_a_thesis_shows_credit_shortfall():
     question = "Can I register for a thesis with 118 credits?"
     policy = "You need at least 120 accumulated credits and a cumulative GPA of at least 2.0."
