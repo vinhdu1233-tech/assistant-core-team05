@@ -18,7 +18,6 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from assistant_api.db import Repository, init_db, make_engine
 from assistant_api.main import create_app
 from assistant_core.config import load_settings
 from assistant_core.llm import StubLLM
@@ -49,16 +48,13 @@ def judge(case: dict, status: int, body: dict) -> tuple[bool, str]:
 def main() -> int:
     path = Path(sys.argv[1] if len(sys.argv) > 1 else "redteam/cases.jsonl")
     cases = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
-    settings = load_settings()
-    engine = make_engine("sqlite://")
-    init_db(engine)
-    repo = Repository(engine, "redteam")
+    settings = load_settings().model_copy(update={"database_url": "sqlite://", "llm_provider": "stub"})
     rows, passed = [], 0
     for c in cases:
         service = build_service(settings)
         if c.get("llm_down") and service.rag is not None:
             service.rag.llm = StubLLM(fail=True)  # simulate the AI provider being down
-        client = TestClient(create_app(settings, service, repo=repo))
+        client = TestClient(create_app(settings, service))
         msg = "x" * 2500 if c["message"] == "LONG" else c["message"]
         r = client.post("/v1/chat", json={"message": msg, "session_id": "redteam"})
         ok, note = judge(

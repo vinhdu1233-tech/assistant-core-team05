@@ -5,7 +5,6 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-from assistant_api.db import Repository, init_db, make_engine
 from assistant_api.main import create_app
 from assistant_core.guard import looks_like_injection
 from assistant_core.models import Message
@@ -13,10 +12,8 @@ from assistant_core.models import Message
 
 @pytest.fixture
 def api(settings, service):
-    engine = make_engine("sqlite://")
-    init_db(engine)
-    s = settings.model_copy(update={"api_admin_key": "real-secret-key-123"})
-    return TestClient(create_app(s, service, repo=Repository(engine, "t")))
+    s = settings.model_copy(update={"api_admin_key": "real-secret-key-123", "database_url": "sqlite://"})
+    return TestClient(create_app(s, service))
 
 
 @pytest.mark.parametrize(
