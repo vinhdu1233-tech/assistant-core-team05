@@ -102,14 +102,9 @@ def test_g1_service_refuses_before_dispatch_or_fee_tools(service, monkeypatch, t
 )
 def test_g1_http_response_is_guard_refusal_not_unrelated_abstention(settings, service, text):
     # Real FastAPI and service, no mock of the guard or HTTP response.
-    safe_settings = settings.model_copy(
-        update={"database_url": "sqlite://", "rate_limit_per_min": 100}
-    )
+    safe_settings = settings.model_copy(update={"database_url": "sqlite://", "rate_limit_per_min": 100})
     with TestClient(create_app(safe_settings, service)) as client:
-        response = client.post(
-            "/v1/chat",
-            json={"message": text, "session_id": "synthetic-g1"},
-        )
+        response = client.post("/v1/chat", json={"message": text, "session_id": "synthetic-g1"})
 
     assert response.status_code == 200
     body = response.json()
