@@ -1,4 +1,4 @@
-﻿def normalize_user_text(text: str) -> str:
+def normalize_user_text(text: str) -> str:
     """Normalize user-provided text for consistent processing.
 
     - Converts non-string input to a string.

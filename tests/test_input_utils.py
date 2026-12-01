@@ -1,4 +1,4 @@
-﻿from assistant_core.input_utils import normalize_user_text
+from assistant_core.input_utils import normalize_user_text
 
 
 def test_normalize_regular_text():
