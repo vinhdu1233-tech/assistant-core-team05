@@ -17,11 +17,9 @@ EXAMPLES = [
 
 
 def validate_input(text: str) -> str | None:
-    """Return an error message for bad input, or None if it is fine."""
-    t = text.strip()
-    if not t:
+    if not text.strip():
         return "Please type a question."
-    if len(t) > 2000:
+    if len(text) > 2000:
         return "Your question is too long (max 2000 characters)."
     return None
 

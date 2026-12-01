@@ -12,6 +12,13 @@ def _contains_keyword(text: str, keywords: tuple[str, ...]) -> bool:
 def route(text: str, office_names: set[str]) -> Intent:
     normalized = text.casefold().strip(" \t\n\r.,!?;:")
 
+    if (
+        _contains_keyword(normalized, ("student card",))
+        and _contains_keyword(normalized, ("replace", "replacement"))
+        and _contains_keyword(normalized, ("fee", "fees"))
+    ):
+        return Intent.RULE
+
     if _contains_keyword(
         normalized,
         ("tuition", "fee", "học phí", "tín chỉ", "retake"),
