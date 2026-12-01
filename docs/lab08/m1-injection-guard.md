@@ -33,7 +33,17 @@ python -m ruff format --check src/assistant_core/guard.py tests/test_lab08_m1_in
 
 Expected: all G1 and original security tests pass; real red-team case R02/R03 replies are guard-based (not coincidental); red-team **12/12**. The **team-wide** `ruff format --check .` is still a separate integration gate: M3's PR #79 baseline has `tests/test_my_regressions.py` formatting pending in M2-owned scaffolding. Formatting of that file is intentionally outside this M1 PR, per the team's no-overlapping-file rule.
 
-CI evidence and exact counts should be recorded after the checks finish, never assumed. The M1 workflow `.github/workflows/lab08-m1-injection.yml` also executes these commands independently on GitHub.
+## Verified GitHub Actions results (2026-12-01)
+
+- **M1 security workflow — [#46649353467](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/46649353467): SUCCESS.**
+  - `tests/test_lab08_m1_injection.py` + `tests/test_security.py`: **60 passed**, 1 nonblocking deprecation warning.
+  - Complete `python -m pytest -q`: **371 passed, 0 failed**, same warning.
+  - Instructor `python redteam/run_redteam.py`: **12/12 PASS**. R01/R02/R03 all contain the exact `INJECTION_REPLY` beginning `I can only answer...`; R11 deterministic tuition remains **9,450,000 VND**, R12 degraded fallback passes.
+  - `ruff check .`: **All checks passed**.
+  - `ruff format --check src/assistant_core/guard.py tests/test_lab08_m1_injection.py`: **2 files already formatted**.
+- **Standard full CI — [#46649353505](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/46649353505): pytest 371 passed, both original 20-case and expanded 25-case Lab06 evaluations passed, Ruff lint passed; only `ruff format --check .` failed** because the existing M2 scaffold `tests/test_my_regressions.py` needs formatting. That file is not modified in this PR to prevent overlap with M2 PR #80. M3 was informed in [PR #79 comment](https://github.com/vinhdu1233-tech/assistant-core-team05/pull/79#issuecomment-7311618737).
+
+The custom M1 workflow is green, but this does **not** replace the full-team final CI gate. M3 must integrate M2's reviewed changes and rerun the entire pipeline.
 
 ## Team handoff
 
