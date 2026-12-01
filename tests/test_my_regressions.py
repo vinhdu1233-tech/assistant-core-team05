@@ -14,6 +14,7 @@ def test_register_for_a_thesis_shows_credit_shortfall():
     assert "2 credits below" in answer
     assert policy in answer
 
+
 def test_lost_card_fee_returns_replacement_cost_and_source():
     service = build_service(Settings(llm_provider="template"))
     question = "What is the replacement fee for a lost student card?"
