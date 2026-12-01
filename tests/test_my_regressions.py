@@ -29,3 +29,8 @@ def test_ui_rejects_overlength_message_with_trailing_space():
     message = "x" * 2000 + " "
 
     assert validate_input(message) == "Your question is too long (max 2000 characters)."
+
+
+def test_example_greeting_still_works(service):
+    """Example: a control case that must never break."""
+    assert "Hello" in service.handle(Message(text="hi")).answer

@@ -5,7 +5,7 @@ from time import perf_counter
 
 from assistant_core.config import Settings
 from assistant_core.errors import ConfigError, InvalidRequest, ProviderError
-from assistant_core.guard import PRIVATE_REPLY, is_private_request
+from assistant_core.guard import INJECTION_REPLY, PRIVATE_REPLY, is_private_request, looks_like_injection
 from assistant_core.knowledge import Handbook, OfficeDirectory
 from assistant_core.llm import make_llm
 from assistant_core.models import Intent, Message, Response, Source
@@ -41,7 +41,9 @@ class AssistantService:
         """Single stable entry point used by the CLI and future HTTP/UI layers."""
         started = perf_counter()
         # Protect private student data before any deterministic or RAG routing.
-        if self.rag is not None and is_private_request(msg.text):
+        if looks_like_injection(msg.text):
+            result = Response(answer=INJECTION_REPLY, intent=Intent.UNKNOWN, path="abstain")
+        elif self.rag is not None and is_private_request(msg.text):
             result = Response(answer=PRIVATE_REPLY, intent=Intent.UNKNOWN, path="abstain")
         else:
             intent = route(msg.text, self.offices.names)
