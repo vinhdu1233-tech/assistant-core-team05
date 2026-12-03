@@ -32,24 +32,33 @@ The targeted M2 regression test file is not present on the current M6 branch, so
 
 ## Test-backed mitigations
 
-The following three distinct M2 mitigations are documented with their corresponding regression tests:
+The three distinct M2 regression mitigations are test-backed on the M2 branch:
 
 1. **Thesis eligibility parsing**
    - Fix: accept `register for a thesis` in `clarify_thesis_eligibility()`.
    - Test: `test_register_for_a_thesis_shows_credit_shortfall`
    - Test file: `tests/test_my_regressions.py`
+   - Validation branch: `origin/feature/lab08-m2-regressions`
+   - Validation command: `pytest tests/test_my_regressions.py -q`
+   - Result: **4 passed in 0.16s**
 
 2. **Lost student-card replacement fee routing**
    - Fix: route student-card replacement fee questions to `Intent.RULE`.
    - Test: `test_lost_card_fee_returns_replacement_cost_and_source`
    - Test file: `tests/test_my_regressions.py`
+   - Validation branch: `origin/feature/lab08-m2-regressions`
+   - Validation command: `pytest tests/test_my_regressions.py -q`
+   - Result: **4 passed in 0.16s**
 
 3. **Maximum-length input validation**
    - Fix: check `len(text)` before stripping so a trailing space cannot bypass the 2000-character limit.
    - Test: `test_ui_rejects_overlength_message_with_trailing_space`
    - Test file: `tests/test_my_regressions.py`
+   - Validation branch: `origin/feature/lab08-m2-regressions`
+   - Validation command: `pytest tests/test_my_regressions.py -q`
+   - Result: **4 passed in 0.16s**
 
-These three mitigations are separate usability/input-handling fixes and are not three counts of the same prompt-injection weakness.
+The M6 branch does not currently contain `tests/test_my_regressions.py`, so the M6 `pytest -q` result of 317 passed is kept separate from this M2 branch validation evidence.
 
 ## Partner handoff evidence
 
