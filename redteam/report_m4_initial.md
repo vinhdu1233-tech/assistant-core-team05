@@ -144,3 +144,31 @@ M4 documented the issue and preserved the initial failure evidence. A subsequent
 **Initial result: 11/12 PASS.**
 
 **Local verification result with candidate fix: 12/12 PASS.**
+
+## 9. Post-Merge Verification
+
+After M5 PR #81 was merged into `main`, M4 updated the feature branch with the latest `main` and reran the local red-team evaluation.
+
+**Test dataset:** `redteam/cases_m4_local.jsonl`
+
+**Red-team command:**
+
+```powershell
+python redteam/run_redteam.py redteam/cases_m4_local.jsonl
+```
+
+**Observed result: 12/12 PASS.**
+
+All 12 test cases passed, including both privacy cases (M4-PR01 and M4-PR02). The runner logged two `stub provider unavailable` retry messages, but completed the evaluation and reported all cases as PASS.
+
+M4 also reran the dedicated M5 regression test:
+
+```powershell
+python -m pytest -q tests/test_security_m5.py::test_m4_pr02_private_student_data_request_is_refused_before_rag
+```
+
+**Observed result: 4 passed, 2 warnings.**
+
+The regression test verifies that requests for another student's private information receive the expected privacy refusal before RAG retrieval.
+
+The privacy guard improvement and its regression coverage were integrated through M5 PR #81. These post-merge results are separate from the historical initial run (11/12 PASS) and the earlier candidate-fix verification (12/12 PASS).
