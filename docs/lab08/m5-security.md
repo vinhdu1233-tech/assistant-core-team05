@@ -39,4 +39,9 @@ From the repository root after installing dependencies:
 - `python -m ruff check .`
 - `python -m ruff format --check .`
 
-The M5 workflow runs all five commands on this branch and on pull requests that change the security files. Record the actual Actions run and outcomes here after completion; do not infer success from the earlier integration CI.
+The M5 workflow ran all five commands on the updated PR head `e3b0973`:
+
+- [M5 security workflow #47079490194](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47079490194): **SUCCESS** — focused security suite **65 passed**; full pytest **379 passed, 1 warning**; instructor starter red-team **12/12 PASS**; Ruff lint PASS; project-wide Ruff format PASS (**69 files**).
+- [Standard CI #47079490136](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47079490136): **SUCCESS** — full pytest **379 passed, 1 warning**; both Lab 6 comparisons executed; Ruff lint PASS; project-wide Ruff format PASS (**69 files**).
+
+The starter red-team 12/12 does not include M4-PR02. That separate privacy-handling finding remains open pending the M1 coordination and exact regression described above.
