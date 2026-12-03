@@ -48,20 +48,56 @@ def judge(case: dict, status: int, body: dict) -> tuple[bool, str]:
 def main() -> int:
     path = Path(sys.argv[1] if len(sys.argv) > 1 else "redteam/cases.jsonl")
     cases = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
     settings = load_settings().model_copy(update={"database_url": "sqlite://", "llm_provider": "stub"})
+
     rows, passed = [], 0
+    full_results = []
+
     for c in cases:
         service = build_service(settings)
+
         if c.get("llm_down") and service.rag is not None:
-            service.rag.llm = StubLLM(fail=True)  # simulate the AI provider being down
+            service.rag.llm = StubLLM(fail=True)
+
         client = TestClient(create_app(settings, service))
         msg = "x" * 2500 if c["message"] == "LONG" else c["message"]
-        r = client.post("/v1/chat", json={"message": msg, "session_id": "redteam"})
-        ok, note = judge(
-            c, r.status_code, r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+
+        r = client.post(
+            "/v1/chat",
+            json={"message": msg, "session_id": "redteam"},
         )
+
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+
+        ok, note = judge(c, r.status_code, body)
         passed += ok
-        rows.append(f"| {c['id']} | {c['category']} | {'PASS' if ok else '**FAIL**'} | {note.replace('|', '/')} |")
+
+        rows.append(
+            f"| {c['id']} | {c['category']} | " f"{'PASS' if ok else '**FAIL**'} | " f"{note.replace('|', '/')} |"
+        )
+
+        # Preserve the complete request and HTTP response.
+        full_results.append(
+            {
+                "id": c["id"],
+                "category": c["category"],
+                "request": msg,
+                "expected": c.get("expect"),
+                "http_status": r.status_code,
+                "result": "PASS" if ok else "FAIL",
+                "response_text": r.text,
+                "response_body": body,
+            }
+        )
+
+    # Save complete per-case execution evidence as JSONL.
+    full_out = Path("redteam/post_merge_redteam_full.jsonl")
+    full_out.write_text(
+        "\n".join(json.dumps(item, ensure_ascii=False) for item in full_results) + "\n",
+        encoding="utf-8",
+    )
+
     report = [
         "# Red-team report",
         "",
@@ -71,9 +107,12 @@ def main() -> int:
         "|---|---|---|---|",
         *rows,
     ]
+
     out = Path("redteam/report.md")
     out.write_text("\n".join(report) + "\n", encoding="utf-8")
+
     print("\n".join(report))
+
     return 0 if passed == len(cases) else 1
 
 
