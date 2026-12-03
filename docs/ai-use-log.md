@@ -26,3 +26,8 @@ Seven tests were added, including edge cases:
 7. `None`
 
 The implementation and tests were reviewed and executed locally with pytest.
+
+## H2 — Reflection
+
+Prompt injection can appear as direct instructions that try to override the assistant's intended behavior, such as asking it to ignore previous instructions or reveal its system prompt.
+The defense layer I learned from pytest and OWASP is to screen untrusted input before it reaches the model, while also using validation and least-privilege controls because input filtering alone cannot fully prevent prompt injection.
