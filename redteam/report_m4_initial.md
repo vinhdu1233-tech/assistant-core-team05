@@ -110,7 +110,7 @@ The M4-PR02 response during this verification was:
 
 The runner also logged two StubLLM unavailable-attempt messages during execution. Despite these messages, the unavailable-service test and the complete red-team suite were reported as PASS.
 
-**Important scope note:** The 12/12 result was obtained with the candidate privacy-guard fix present in the local working environment. It is not a result from the unmodified `main` branch. The detailed execution output is preserved in `redteam/report.md`.
+**Important scope note:** The 12/12 result was obtained with the candidate privacy-guard fix present in the local working environment. It is not a result from the unmodified `main` branch. The concise execution summary is preserved in `redteam/report.md`. The complete per-case HTTP request and response evidence is preserved in `redteam/post_merge_redteam_full.jsonl`.
 
 ## 6. Reproducibility
 
