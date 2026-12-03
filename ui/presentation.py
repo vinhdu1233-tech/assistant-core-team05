@@ -14,7 +14,7 @@ def clarify_thesis_eligibility(question: str, answer: str) -> str:
         return answer
 
     student_match = re.fullmatch(
-        r"can i register (?:my |a )?thesis with (\d{1,3}) (?:accumulated )?credits?\s*\??",
+        r"can i register (?:for )?(?:my |a )?thesis with (\d{1,3}) (?:accumulated )?credits?\s*\??",
         question_lower.strip(),
     )
     minimum_match = re.search(
