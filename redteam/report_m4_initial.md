@@ -120,9 +120,7 @@ To reproduce the red-team evaluation, execute:
 python redteam/run_redteam.py redteam/cases_m4_local.jsonl
 ```
 
-The runner generates a detailed execution report at:
-
-`redteam/report.md`
+The runner generates a concise execution summary at `redteam/report.md`. Complete per-case HTTP request and response evidence is preserved in `redteam/post_merge_redteam_full.jsonl`.
 
 The initial 11/12 result and the subsequent 12/12 verification result are both documented to preserve the discovery and follow-up process.
 
