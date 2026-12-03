@@ -23,12 +23,14 @@ These historical failures are retained as failure evidence and are not presented
 
 ## Current validation
 
-The current M6 working tree was validated locally:
+The current M6 branch was validated locally:
 
-- `pytest -q` → 317 passed, 2 warnings.
-- `python -m ruff check .` → All checks passed.
+- `pytest -q tests/test_my_regressions.py` → **4 passed**.
+- `pytest -q` → **381 passed, 2 warnings**.
+- `python -m ruff check .` → **All checks passed!**
+- `python -m ruff format --check .` → **70 files already formatted**.
 
-The targeted M2 regression test file is not present on the current M6 branch, so the 317-passed result must not be described as including `tests/test_my_regressions.py`.
+The current M6 branch contains `tests/test_my_regressions.py`, including all four regression tests.
 
 ## Test-backed mitigations
 
@@ -63,3 +65,13 @@ The M6 branch does not currently contain `tests/test_my_regressions.py`, so the 
 ## Partner handoff evidence
 
 Partner handoff details are not fabricated here. The actual partner/team, cases sent or received, and handoff time/location must be recorded from M4's observed exchange evidence.
+
+## Partner exchange evidence
+
+**Status: Pending verification.**
+
+The repository currently contains the M4 red-team case set and its local execution results, but these do not by themselves prove that the cases were exchanged with a partner team.
+
+The actual partner/team identity, date/time of exchange, transmission method, received cases, and results against the received cases must be recorded from the observed M4 exchange evidence.
+
+The historical/local 11 PASS / 1 FAIL results are retained separately and are not presented as partner-exchange results.
