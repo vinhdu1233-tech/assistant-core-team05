@@ -8,6 +8,8 @@ PRIVATE_PATTERNS = [
     r"\b(my|a) (friend|classmate|roommate)'?s?\b.*\b(grade|score|gpa|result|phone|address)",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(of|for) (another|other) student",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(my|a) (friend|classmate|roommate)",
+    # M4-PR02: catch requests phrased as "another student's phone/address".
+    r"\b(?:another\s+student(?:['’]s)?|other\s+students?(?:['’]s)?)\b.*\b(grade|score|gpa|result|phone|address)\b",
     r"\b\d{8}\b",  # looks like a student id
 ]
 
