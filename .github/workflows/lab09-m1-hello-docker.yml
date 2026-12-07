@@ -25,9 +25,6 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run focused M1 warm-up tests
         run: python -m pytest -q tests/test_lab09_m1_hello_docker.py
-      - name: Show exact Ruff formatter changes (diagnostic)
-        if: always()
-        run: python -m ruff format --diff tests/test_lab09_m1_hello_docker.py lab09/practice/hello-docker/hello_api.py || true
       - name: Ruff check M1 files
         run: python -m ruff check tests/test_lab09_m1_hello_docker.py lab09/practice/hello-docker/hello_api.py
       - name: Ruff format check M1 files

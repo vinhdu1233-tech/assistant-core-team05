@@ -23,7 +23,10 @@ def client():
 
 def test_official_starter_files_present():
     assert {p.name for p in STARTER.iterdir() if p.is_file()} >= {
-        "Dockerfile", "requirements.txt", "hello_api.py", ".dockerignore"
+        "Dockerfile",
+        "requirements.txt",
+        "hello_api.py",
+        ".dockerignore",
     }
 
 

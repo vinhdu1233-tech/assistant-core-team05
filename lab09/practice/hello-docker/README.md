@@ -2,7 +2,7 @@
 
 **Owner:** M1 (`vinhdu1233-tech`) · **Issue:** [#85](https://github.com/vinhdu1233-tech/assistant-core-team05/issues/85) · **Tag:** `hello-api:1.0`.
 
-This folder reproduces the **official CSC10014 Lab 09 `practice/hello-docker` starter**. The instructor's `hello_api.py`, `requirements.txt` and `.dockerignore` are retained unchanged. Only the four Dockerfile TODO requirements D1–D4 are filled in, preserving the original order and caching intent. Do not confuse this warm-up with M2's production API `Dockerfile`.
+This folder reproduces the **official CSC10014 Lab 09 `practice/hello-docker` starter**. The instructor's `requirements.txt` and `.dockerignore` are retained unchanged; `hello_api.py` is behavior-identical to the official file with only one blank line added after the module docstring for repository-wide Ruff formatting. Only the four Dockerfile TODO requirements D1–D4 are filled in, preserving the original order and caching intent. Do not confuse this warm-up with M2's production API `Dockerfile`.
 
 ## D1–D4 checklist
 
