@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv*/
+.git/
+**/__pycache__/
+*.pyc
+**/*.db
+**/*.db-*
+.pytest_cache/
+.ruff_cache/
+redteam/report.md
+tests/
