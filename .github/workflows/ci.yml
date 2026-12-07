@@ -1,8 +1,8 @@
-
 name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -11,7 +11,6 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,18 +18,26 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install pytest ruff
+          python -m pip install -e .
+          python -m pip install PyYAML==6.0.2
 
-      - name: Run tests
+      - name: Unit and integration tests
         env:
           PYTHONPATH: src
-        run: python -m pytest -q
+        run: pytest -q
+
+      - name: Run red-team suite (offline stub)
+        env:
+          PYTHONPATH: src
+          LLM_PROVIDER: stub
+        run: python redteam/run_redteam.py
 
       - name: Run Lab 6 original 20-case comparison (offline stub)
         env:
@@ -46,8 +53,46 @@ jobs:
 
       - name: Check code with Ruff
         if: always()
-        run: python -m ruff check .
+        run: ruff check .
 
       - name: Check formatting with Ruff
         if: always()
-        run: python -m ruff format --check .
+        run: ruff format --check .
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -t study-assistant-api:${{ github.sha }} .
+
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t study-assistant-ui:${{ github.sha }} .
+
+      - name: Smoke test the API container
+        run: |
+          docker run -d --name api-smoke -p 8000:8000 \
+            -e LLM_PROVIDER=stub \
+            -e DATABASE_URL=sqlite:////tmp/assistant-smoke.db \
+            study-assistant-api:${{ github.sha }}
+          healthy=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              healthy=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$healthy" -ne 1 ]; then
+            echo "::error::API container did not return HTTP 200 from /health within 30 seconds."
+            docker logs api-smoke
+            exit 1
+          fi
+          curl -fsS -X POST http://127.0.0.1:8000/v1/chat \
+            -H "Content-Type: application/json" \
+            -d '{"message":"hi"}'
+          docker rm -f api-smoke
