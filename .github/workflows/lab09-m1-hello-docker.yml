@@ -1,0 +1,120 @@
+name: Lab 09 M1 Hello Docker — D1-D4
+
+on:
+  push:
+    branches: ["feature/lab09-m1-hello-docker"]
+  pull_request:
+    paths:
+      - "lab09/practice/hello-docker/**"
+      - "tests/test_lab09_m1_hello_docker.py"
+      - ".github/workflows/lab09-m1-hello-docker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-contract:
+    name: M1 starter and Python contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install existing project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run focused M1 warm-up tests
+        run: python -m pytest -q tests/test_lab09_m1_hello_docker.py
+      - name: Ruff check M1 files
+        run: python -m ruff check tests/test_lab09_m1_hello_docker.py lab09/practice/hello-docker/hello_api.py
+      - name: Ruff format check M1 files
+        run: python -m ruff format --check tests/test_lab09_m1_hello_docker.py lab09/practice/hello-docker/hello_api.py
+
+  docker-build-run:
+    name: Docker build, live container, screenshots
+    needs: python-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build hello-api:1.0 from official starter
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/lab09-m1-evidence"
+          cd lab09/practice/hello-docker
+          docker build --progress=plain -t hello-api:1.0 . 2>&1 | tee "$GITHUB_WORKSPACE/lab09-m1-evidence/docker-build.log"
+          docker image inspect hello-api:1.0 --format 'Image: {{.RepoTags}}; OS/architecture: {{.Os}}/{{.Architecture}}' | tee "$GITHUB_WORKSPACE/lab09-m1-evidence/image-inspect.log"
+      - name: Run real container and verify port, endpoint and status
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lab09-m1-evidence
+          docker run --rm -d --name lab09-m1-hello -p 127.0.0.1:8000:8000 hello-api:1.0 | tee lab09-m1-evidence/container-id.log
+          trap 'docker logs lab09-m1-hello > lab09-m1-evidence/container-server.log 2>&1 || true; docker rm -f lab09-m1-hello >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/hello/Lan > lab09-m1-evidence/hello-lan.json; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          body = json.loads(Path("lab09-m1-evidence/hello-lan.json").read_text())
+          assert body == {"message": "Hello, Lan!"}, body
+          print("Exact /hello/Lan JSON verified:", body)
+          PY
+          curl -fsS -D lab09-m1-evidence/hello-lan-headers.txt -o lab09-m1-evidence/hello-lan.json http://127.0.0.1:8000/hello/Lan
+          grep -q '200 OK' lab09-m1-evidence/hello-lan-headers.txt
+          curl -fsS http://127.0.0.1:8000/docs -o lab09-m1-evidence/docs.html
+          curl -fsS http://127.0.0.1:8000/ > lab09-m1-evidence/root.json
+          docker ps --filter name=lab09-m1-hello --format 'Running: {{.Names}} {{.Image}} {{.Ports}}' | tee lab09-m1-evidence/docker-running.log
+          docker logs lab09-m1-hello 2>&1 | tee lab09-m1-evidence/container-server.log
+          echo 'Live Docker smoke success: hello-api:1.0, HTTP 200, /hello/Lan.'
+      - name: Capture genuine live endpoint and CI-log screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          docker run --rm -d --name lab09-m1-capture -p 127.0.0.1:8000:8000 hello-api:1.0
+          trap 'docker rm -f lab09-m1-capture >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/hello/Lan > /dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          import html
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          out = Path("lab09-m1-evidence")
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(headless=True)
+              page = browser.new_page(viewport={"width": 1180, "height": 720}, device_scale_factor=1)
+              response = page.goto("http://127.0.0.1:8000/hello/Lan", wait_until="networkidle")
+              assert response is not None and response.status == 200
+              assert '"Hello, Lan!"' in page.locator("body").inner_text()
+              page.screenshot(path=str(out / "hello-lan-live-browser.png"), full_page=True)
+              build = (out / "docker-build.log").read_text(encoding="utf-8", errors="replace")
+              running = (out / "docker-running.log").read_text(encoding="utf-8", errors="replace")
+              headers = (out / "hello-lan-headers.txt").read_text(encoding="utf-8", errors="replace")
+              transcript = "ACTUAL GITHUB ACTIONS BUILD OUTPUT (tail):\n" + "\n".join(build.splitlines()[-30:])
+              transcript += "\n\nACTUAL RUNNING CONTAINER:\n" + running
+              transcript += "\n\nACTUAL HTTP HEADERS:\n" + headers
+              css = "body{background:#111827;color:#f9fafb;padding:26px;font:15px ui-monospace,monospace;}h2{color:#93c5fd}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}"
+              page.set_content("<html><head><style>" + css + "</style></head><body><h2>CI log capture — Docker build/run evidence</h2><p>Rendered from recorded GitHub Actions output, not a local-terminal photograph.</p><pre>" + html.escape(transcript) + "</pre></body></html>")
+              page.screenshot(path=str(out / "docker-build-run-ci-log-capture.png"), full_page=True)
+              browser.close()
+          print("Saved browser screenshot and rendered CI-log evidence PNGs.")
+          PY
+      - name: Upload inspectable Docker evidence and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab09-m1-hello-docker-evidence
+          path: lab09-m1-evidence/
+          if-no-files-found: error
+          retention-days: 30
