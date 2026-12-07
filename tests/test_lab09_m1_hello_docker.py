@@ -1,7 +1,7 @@
 """M1 Lab 09 warm-up (Issue #85): official starter, D1–D4 and API behavior."""
 
-from pathlib import Path
 import runpy
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
