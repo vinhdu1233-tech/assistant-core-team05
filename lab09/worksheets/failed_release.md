@@ -8,20 +8,38 @@
 
 ## H1 – Failed Release Simulation
 
-| Question | Your answer |
-|---|---|
-| Which job failed? At which step? | The `test` job failed during the pytest step because the intentional failing test did not pass. In the earlier CI run, Ruff formatting also reported that `tests/test_failed_release_simulation.py` needed formatting. |
-| Paste the key error line from the log | `AssertionError: Failed release simulation: expected 1, got 2` |
-| Did the `docker` job run? Why / why not? | The updated workflow defines the `docker` job with `needs: test`. Therefore, when the `test` job fails, the `docker` job should be skipped. This behavior still needs to be demonstrated using a new RED Actions run after integrating the updated workflow from PR #92. |
-| Could this change be merged with branch protection on? | No. If branch protection requires the `test` check to pass, the pull request cannot be merged while the intentional test failure remains. |
-| How did you fix it (commit link)? | The earlier fix changed `actual = 2` to `actual = 1` and applied Ruff formatting. Commit: `3e2442e`. The simulation must be repeated against the updated workflow before this evidence is considered complete. |
+### 1. Which job failed? At which step?
 
-### Evidence — RED and GREEN runs
+The `test` job failed during the test workflow. The intentional pytest failure produced an assertion error. The Ruff formatting check also reported a formatting issue in the temporary test file.
 
-- **RED Actions run:** Pending. Add the exact GitHub Actions URL after rerunning the intentional pytest failure. The screenshot must show `test` failed and `docker` skipped.
-- **GREEN Actions run:** Pending. Add the exact GitHub Actions URL after restoring the passing test. The screenshot must show both `test` and `docker` successful.
-- **Commit links:** Add the actual GitHub commit URLs for the intentional failure and its fix after the new simulation.
-- Do not use the earlier red/green runs as evidence of Docker job behavior because they did not run against the updated workflow.
+### 2. Key error log
+
+`AssertionError: Failed release simulation: expected 1, got 2`
+
+The RED run also reported a Ruff formatting error before the test file was formatted.
+
+### 3. Did the Docker job run? Why or why not?
+
+No. In the RED run, the `test` job failed and the `docker` job was skipped because the Docker job declares `needs: test`.
+
+In the GREEN run, the `test` job passed, so the Docker job ran and completed successfully.
+
+### 4. Could this change be merged with branch protection on?
+
+No. The intentional test failure caused the required CI check to fail. If branch protection requires the test check to pass, the failing change cannot be merged.
+
+### 5. How was the failure fixed?
+
+The intentional failure was fixed by restoring `actual = 1` and updating the test description. Ruff formatting was also applied.
+
+- RED commit: [2c1be5e](https://github.com/vinhdu1233-tech/assistant-core-team05/commit/2c1be5e)
+- GREEN commit: [140790f](https://github.com/vinhdu1233-tech/assistant-core-team05/commit/140790f)
+
+### 6. Evidence
+
+- RED Actions run: [Run 47895429390](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47895429390) — `test` failed and `docker` was skipped.
+- GREEN Actions run: [Run 47897036228](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47897036228) — both `test` and `docker` succeeded.
+- Screenshots: include the actual RED and GREEN GitHub Actions screenshots with this worksheet.
 
 ## H2 – Twelve-Factor App
 
