@@ -33,6 +33,9 @@ jobs:
           PYTHONPATH: src
         run: pytest -q
 
+      - name: Lab 09 Docker, Compose and CI contract checker
+        run: python scripts/check_lab9.py
+
       - name: Run red-team suite (offline stub)
         env:
           PYTHONPATH: src
@@ -96,3 +99,68 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"message":"hi"}'
           docker rm -f api-smoke
+
+      - name: Compose end-to-end and feedback persistence smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          trap 'docker compose logs --no-color > compose-smoke.log 2>&1 || true; docker compose down >/dev/null 2>&1 || true; rm -f .env' EXIT
+
+          docker compose up -d --build
+          docker compose ps
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1 && \
+               curl -fsS http://127.0.0.1:8501/_stcore/health >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::Compose API/UI failed to become ready"
+            docker compose ps
+            docker compose logs --tail=100
+            exit 1
+          fi
+
+          curl -fsS -X POST http://127.0.0.1:8000/v1/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"hi"}' -o /tmp/lab09-chat.json
+          request_id=$(python3 -c 'import json; print(json.load(open("/tmp/lab09-chat.json"))["request_id"])')
+          python3 - "$request_id" <<'PY'
+          import json, sys
+          with open("/tmp/lab09-feedback.json", "w", encoding="utf-8") as output:
+              json.dump({"request_id": sys.argv[1], "rating": 1, "comment": "Lab09 Compose persistence smoke"}, output)
+          PY
+          curl -fsS -X POST http://127.0.0.1:8000/v1/feedback \
+            -H 'Content-Type: application/json' \
+            --data-binary @/tmp/lab09-feedback.json -o /tmp/lab09-created.json
+
+          # Compose down must preserve the named SQLite volume (never use -v).
+          docker compose down
+          docker compose up -d
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker compose logs --tail=100
+            exit 1
+          fi
+
+          curl -fsS http://127.0.0.1:8000/v1/feedback \
+            -H 'X-API-Key: change-me' -o /tmp/lab09-feedback-after.json
+          python3 - "$request_id" <<'PY'
+          import json, sys
+          items = json.load(open("/tmp/lab09-feedback-after.json", encoding="utf-8"))
+          assert any(x["request_id"] == sys.argv[1] and x["rating"] == 1 for x in items), (
+              "Feedback missing after docker compose down/up"
+          )
+          print("Compose API, UI, and SQLite feedback persistence: verified")
+          PY
