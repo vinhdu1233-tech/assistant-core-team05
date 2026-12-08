@@ -46,3 +46,11 @@ The intentional failure was fixed by restoring `actual = 1` and updating the tes
 ### Factor X: Dev/prod parity
 
 The project partially applies Dev/prod parity by running automated tests and code-quality checks through GitHub Actions when changes are pushed or a pull request is opened. The updated workflow also includes a Docker job that depends on the test job, but successful Docker execution must be verified through the new GREEN run before claiming the complete workflow has passed.
+
+## Evidence screenshots
+
+### RED – Failed release (Run #425)
+![RED run: test failed and docker skipped](../evidence/m6-red-run.png)
+
+### GREEN – Successful release (Run #427)
+![GREEN run: test and docker succeeded](../evidence/m6-green-run.png)
