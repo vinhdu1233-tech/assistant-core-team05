@@ -1,4 +1,4 @@
-# Lab 9 homework — simulate a failed release
+﻿# Lab 9 homework — simulate a failed release
 
 ## Task
 
@@ -39,18 +39,19 @@ The intentional failure was fixed by restoring `actual = 1` and updating the tes
 
 - RED Actions run: [Run 47895429390](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47895429390) — `test` failed and `docker` was skipped.
 - GREEN Actions run: [Run 47897036228](https://github.com/vinhdu1233-tech/assistant-core-team05/actions/runs/47897036228) — both `test` and `docker` succeeded.
-- Screenshots: include the actual RED and GREEN GitHub Actions screenshots with this worksheet.
 
 ## H2 – Twelve-Factor App
 
 ### Factor X: Dev/prod parity
 
-The project partially applies Dev/prod parity by running automated tests and code-quality checks through GitHub Actions when changes are pushed or a pull request is opened. The updated workflow also includes a Docker job that depends on the test job, but successful Docker execution must be verified through the new GREEN run before claiming the complete workflow has passed.
+The project applies Dev/prod parity through automated tests and code-quality checks in GitHub Actions. The updated workflow includes a Docker job with `needs: test`. The RED run (Run #425) confirms that Docker is skipped when the test job fails, while the GREEN run (Run #427) confirms that Docker executes successfully after the test job passes.
 
 ## Evidence screenshots
 
 ### RED – Failed release (Run #425)
+
 ![RED run: test failed and docker skipped](../evidence/m6-red-run.png)
 
 ### GREEN – Successful release (Run #427)
+
 ![GREEN run: test and docker succeeded](../evidence/m6-green-run.png)
